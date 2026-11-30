@@ -37,8 +37,12 @@ if [[ ! -f "$PDF_PATH" ]]; then
   exit 1
 fi
 TOKEN_FILE="${HOME:-}/.mineru_token"
-if [[ -z "${MINERU_TOKEN:-}" && -n "${HOME:-}" && -f "$TOKEN_FILE" ]]; then
-  MINERU_TOKEN=$(tr -d '\r\n' < "$TOKEN_FILE")
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+if [[ -z "${MINERU_TOKEN:-}" && -n "${HOME:-}" && ( -e "$TOKEN_FILE" || -L "$TOKEN_FILE" ) ]]; then
+  if ! MINERU_TOKEN=$(python3 "$SCRIPT_DIR/_token_file.py" "$TOKEN_FILE" --read); then
+    printf 'MinerU token file must be an owned regular mode-600 file (no symlinks).\n' >&2
+    exit 2
+  fi
 fi
 if [[ -z "${MINERU_TOKEN:-}" ]]; then
   printf 'MINERU_TOKEN is not set and ~/.mineru_token does not exist.\n' >&2
@@ -100,8 +104,8 @@ if [[ "$PDF_BYTES" -gt 209715200 ]]; then
   printf 'PDF exceeds the MinerU Precision Extract API limit of 200 MB\n' >&2
   exit 2
 fi
-SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-PAGE_COUNT=$(python3 "$SCRIPT_DIR/pdf_page_count.py" "$PDF_PATH")
+PAGE_COUNT=$(python3 "$SCRIPT_DIR/pdf_page_count.py" "$PDF_PATH" | tail -n 1)
+[[ "$PAGE_COUNT" =~ ^[0-9]+$ ]] || { printf 'Invalid PDF page count\n' >&2; exit 2; }
 if [[ "$PAGE_COUNT" -gt 200 ]]; then
   printf 'PDF has %s pages and exceeds the MinerU Precision Extract API limit of 200 pages.\n' "$PAGE_COUNT" >&2
   printf 'No partial extraction was uploaded. Split the source into supported parts before retrying.\n' >&2

@@ -15,8 +15,11 @@ find "<paper-folder>/mineru/images" -maxdepth 1 -type f | sort
 ```
 
 Use Markdown image references as the primary inventory. Match each image to nearby caption
-or section text. Select overview, architecture, decisive qualitative comparison, useful
-ablation, and failure cases. Usually 3–6 figures are enough; each must add information.
+or section text. Inspect the main text and appendix for an overview, benchmark comparison,
+ablation or failure example that answers a question in the note. Place each by that question;
+the caption tells readers what to compare, and nearby prose explains what the comparison
+establishes. No figure quota. For an unreleased model or module, use the authors' diagram;
+if none exists, explain the reported behavior in words. Raster manifests do not contain boards.
 Number figures sequentially across the note (`图 1`, `图 2`, …), independent of chapter. Keep
 that number consistent between the manifest, caption, and any in-note reference; do not add
 chapter prefixes for the usual short figure set.

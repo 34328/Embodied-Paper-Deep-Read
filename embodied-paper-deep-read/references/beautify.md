@@ -37,15 +37,20 @@ Feishu callout syntax (confirm exact attributes against the lark-doc embedded sk
   the text. Do not spend extra iterations chasing pixel-perfect width when it reads well.
 - Use tables for brief values compared along shared dimensions. A risk, mechanism, or evidence
   column is useful when its cells remain compact; move explanations that need full sentences
-  into adjacent prose or complete bullets, with source locators next to the supported claims.
-  Avoid repeating the same page locator in every row when one nearby citation clearly supports
-  the grouped comparison. Do not delete an informative column merely because it discusses risk.
+  into adjacent prose or complete bullets. Keep the conditions of the comparison with the
+  values. Do not delete an informative column merely because it discusses risk.
 - Preserve sensible column ratios when scaling a table to full width.
 
 ## Paragraph rhythm and page density
 
 Apply this to every chapter, not only results and discussion. Visual hierarchy should expose
 the argument while retaining its technical detail.
+
+Read each dense section at document width. For example, if one paragraph covers the model
+inputs, cross-attention and an ablation, put the inputs at the start of the architecture
+section, explain the attention beside its diagram, and move the ablation to results with the
+baseline and metric. Adding line breaks, formatting each sentence as a bullet or moving the
+same text into narrow table cells does not fix the reading order.
 
 - Give each paragraph one job: frame a question, explain a mechanism, interpret evidence, or
   state a limitation. A normal paragraph is usually 2–4 sentences and about 80–180 Chinese
@@ -64,7 +69,7 @@ the argument while retaining its technical detail.
 - Keep paragraphs, lists, tables, and figures in reading order. Avoid repeated callouts, bold
   labels at the start of every paragraph, and components that restate the same content.
 
-Before publishing, run `scripts/check_text_density.py --threshold 220` on the exact Markdown or
+Before publishing, run `scripts/check_text_density.py --full-note --threshold 220` on the exact Markdown or
 Feishu HTML/XML draft. It checks two risks:
 
 - **Long block:** any paragraph, list item, table cell, blockquote, or callout over the
@@ -112,7 +117,7 @@ matters; move long reasoning out of table cells.
 - a central row of the results table (light-blue + bold), when the metric and
   direction of improvement make its status clear, or
 - a single bolded **关键结果** sentence stating the decisive comparison with its task,
-  metric, evaluation conditions, and nearby source citation. For success rates,
+  metric, evaluation conditions, and baseline. For success rates,
   report the percentage-point difference; use a relative ratio only when it adds
   a valid interpretation.
 
@@ -122,7 +127,7 @@ structure for supporting findings.
 - Build hierarchy from heading levels + a little bold/color. Don't componentize
   everything — no whiteboard for something a sentence handles, no callout for ordinary
   prose.
-- Use a Mermaid pipeline when the method or data process meets the trigger in
+- Use an editable architecture diagram when the method or data process meets the criteria in
   `content-depth.md`. Place it where its stages are explained. Verify its rendered
   preview and do not duplicate the source's own architecture figure.
 

@@ -1,6 +1,6 @@
 # Document structure (phase 3)
 
-> Choose one of two content paths. Keep the shared five-chapter spine; adapt the internal
+> Choose one of two content paths. Start from the shared five-chapter outline; adapt the
 > sections to the source. Feishu uses native auto-numbering.
 
 ## Classify by research focus, not document format
@@ -27,14 +27,21 @@ stage or parameter.
 
 ## Shared five-chapter spine
 
-Use this chapter order and these chapter functions for both categories. Keep five numbered
-chapters; adapt their titles and subsections to the source. In particular, name chapters 2–3
+Use these five functions as the default for both categories. For a short or narrowly focused
+source, merge chapters when separate treatment would repeat the same argument (for example,
+limitations and conclusions). Preserve the mechanism, evidence, conditions and limits. The
+chapter numbers below describe the default outline. In particular, name the technical and evidence chapters
 for the technical contribution and evidence actually present, rather than implying an original
 method or experiment where there is none.
 
-- **论文基本信息** — *front matter, unnumbered.* A table: 标题 / 作者 / 机构 / 发布
-  (arXiv id + date, when available) / 项目主页 (when available) / 研读类别（模型类或数据类）.
-  Immediately follow it with the **精华提炼** callout (see `beautify.md`).
+- **论文基本信息** — required front matter, unnumbered. Immediately below the heading, use a
+  native two-column table in Feishu (a pipe table in Markdown), with header `项目 | 信息`.
+  One row each for `标题` (original title), `作者`, `机构`, `发布` (venue or arXiv ID and
+  publication date), `项目主页` (official project, code and weights links when available),
+  and `研读类别` (模型类 or 数据类). Omit the project row when no official resource is known;
+  for an unavailable bibliographic fact use `未注明`, never invent it. Keep values short;
+  skip review dates and editorial commentary. Put **精华提炼** after the table. A paragraph,
+  a list of links, or a heading without the table does not satisfy this requirement.
 - **1 研究背景与动机** — define the problem and why it matters; group related methods or
   datasets by role; state the paper's claims and contributions in your own words.
 - **2 方法与技术设计** — explain the central model or data contribution and every material
@@ -93,7 +100,7 @@ evidence, not by paper genre or equal word count.
 
 ### Surveys and reviews within either category
 
-Keep the same five numbered chapters and choose 模型类 or 数据类 by the subject being surveyed.
+Use the same default outline and choose 模型类 or 数据类 by the subject being surveyed.
 Do not describe a survey's taxonomy as a newly proposed model, or its cited works as the
 survey authors' experiments. Name chapters 2–3 for what the source actually contributes and
 what evidence it analyzes; do not force the original-study titles onto a review-only source.
@@ -142,8 +149,8 @@ whose text still begins with a pattern such as `2 方法` or `2.1 网络架构`.
 
 ## Chapter separators (Feishu only)
 
-For the Feishu XML version, insert one native `<hr/>` between each pair of the five numbered
-H1 chapters: exactly four separators, immediately before chapters 2–5. Do not put separators
+For the Feishu XML version, insert one native `<hr/>` between adjacent numbered H1 chapters.
+Do not put separators
 inside chapters, between H2/H3 sections, or around the unnumbered front matter and source
 section. This is the only decorative divider in the note; use it to mark chapter boundaries,
 not to break up ordinary content. Local Markdown keeps its heading-only hierarchy.

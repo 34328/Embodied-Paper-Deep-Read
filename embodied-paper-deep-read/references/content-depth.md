@@ -3,21 +3,11 @@
 > A deep-read must be concrete enough to reconstruct the source's main technical
 > argument and its evidential limits.
 
-## Put evidence next to the claim in the published note
+## Put evidence next to the claim; keep source locations local
 
-The evidence file is a checkpoint, not the reader's citation system. In the final
-document, cite the PDF page next to each central technical claim, dataset statistic,
-numerical comparison, and material limitation; include the source's figure, table,
-or equation number when one carries the evidence. Use a locator such as
-`（PDF 第 5 页，图 2）` or `（PDF 第 8 页，表 3）`. If printed and PDF pagination differ,
-keep `PDF 第 n 页` as the stable locator and add the printed page only when useful.
-Group a few adjacent claims under one citation only when the same source passage
-supports all of them. Cite separately when the evidence changes.
-
-Treat these locators as unobtrusive references. The reader should encounter the technical point
-first; do not turn chapter, page, figure, or table provenance into the paragraph's topic. A final
-note should say what the mechanism or result establishes and then cite `（PDF 第 n 页，图 x）`,
-rather than say that “原文第 x 章 / 图 x / 表 x 提供了证据”.
+In the note, give the baseline, metric, conditions and outcome together. In the local
+evidence file, map the claim to its PDF page and relevant section, figure, table or equation.
+Never append these navigation markers to the published text, tables, captions or board labels.
 
 Distinguish the authors' reported result or interpretation from this note's own
 calculation or assessment. Show the inputs and conditions for a derived comparison.
@@ -73,8 +63,8 @@ Compare families on shared dimensions that matter for the source's research ques
 compact table when it improves scanning. State the synthesis *after* the comparison: where the
 approaches differ, which tradeoff matters, and what cannot be compared because tasks, data,
 metrics, or protocols differ. For a benchmark survey, explain what representative tasks,
-allowed inputs, and metrics test, and what a score can and cannot establish. Cite the survey
-page containing the classification or cited result/table; identify the underlying study by
+allowed inputs, and metrics test, and what a score can and cannot establish. Record the survey
+page in the evidence file; identify the underlying study by
 name when attributing its result.
 
 Do not spend the available detail budget on rephrasing the introduction, repeating definitions,
@@ -95,21 +85,34 @@ and how the evidence limits that conclusion.
   hidden dimension, MLP ratio, ViT variant, etc. Separate training-only components
   from the inference path and explain what each design choice changes.
 
-## Visualize multi-stage methods when useful
+## Trace the architecture before drawing it
 
-Add a process diagram when it makes a model's execution path or a data pipeline's stages and
-branches easier to understand than the source figure and prose alone. Place it beside the
-explanation it supports; do not impose a stage count or a fixed position relative to tables.
-On Feishu use a Mermaid whiteboard; on Markdown use a fenced Mermaid block.
+After reading the paper, select its matching official configuration. Follow the actual entry
+point through preprocessing, module calls and outputs. In the local evidence file, record the
+repository revision, config and file/symbol supporting each consequential connection. A README,
+checkpoint, demo or inference wrapper alone cannot establish unreleased internals. For partial
+releases, draw only verified paths; use a paper figure for the rest. If sources disagree, name
+the relevant version and difference; do not merge them into a single execution path.
 
-- Show the main data path, module boundaries, output branches, and training-only branches.
-- Keep node labels short; leave tensor details and hyperparameters to the
-  accompanying table or prose.
-- Complement rather than redraw the paper's architecture figure: the original figure preserves
-  visual design, while the pipeline makes execution order and branching easy to scan.
-- Omit the diagram when prose or the source figure already makes the stages and dependencies clear.
-- After publishing, export/preview the whiteboard once to verify that labels, arrows, and layout
-  render correctly.
+Start with an overview that a reader can follow from a real input to an output. An existing
+paper overview is sufficient when it already does this well. Zoom in only where a mechanism
+is still hidden. Draw actual modules and tensors; label arrows with what flows and in which
+direction. Show where branches merge and distinguish training from inference. In an attention
+detail, identify Q, K/V and which blocks receive the condition. For a cache or a training-only
+path, mark creation/reuse or gradient stops when they affect the result. For a central data
+pipeline, follow one sample through the transforms into the model. Don't put paragraphs inside
+boxes. Check each arrow against the selected implementation and preview at document width.
+
+Use `../assets/architecture-example.svg` as the house style for original method diagrams.
+Keep the white canvas, short title and caption, and consistent color roles: teal for observations
+or features, ochre for actions or execution, purple for conditions or shared memory. Label paths
+in words as well as color. Draw the thing that changes: frames as frames, tokens as strips,
+waypoints as a path, repeated layers as a stack. Put a supported shape, layer count or update
+count beside the object it describes. Route feedback to the module that actually consumes it.
+Follow one sample through the overview; split a crowded mechanism into a detail plate with the
+same symbols. Keep the paper's topology: a controller or data pipeline need not look like a
+two-tower network. API lifelines and rows of prose boxes cannot substitute for this view.
+Keep author figures, ablations and benchmark plots in their original visual form.
 
 ## Math / tensor dims: inline only when short
 
@@ -178,7 +181,7 @@ hardware, sensors, control frequency, action interface, runtime components, late
 operator intervention, task/environment conditions, number of trials, safety constraints, and
 deployment failures when available. Separate an illustrative demo from a controlled evaluation;
 state what the evidence does and does not establish. Mention an unreported setup detail only
-when it materially limits interpretation or reproducibility, and cite the relevant pages.
+when it materially limits interpretation or reproducibility; record the pages locally.
 
 ## Experiment tables: faithful but selective
 

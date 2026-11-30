@@ -129,7 +129,14 @@ Record which contributions are original work and which synthesize cited work. Le
 contributions and evidence shape chapters 2–3; document format does not create a third focus
 category or excuse leaving out a material contribution.
 
-### 2. Inventory and extract figures
+### 2. Choose architecture diagrams and paper figures
+
+Read the paper first. For a model or data pipeline, check the authors' project/repository for
+the implementation of each path you want to illustrate. Keep the authors' overview when it
+explains the path. Follow `references/content-depth.md` to trace available code and draw an editable
+overview or detail board only where the figure leaves a material question open. Use the style of
+`assets/architecture-example.svg`. For an unreleased path,
+use the paper's own figure; if neither source shows the wiring, explain only what is known.
 
 Read `references/figure-extraction.md`. Use MinerU's `images/` and Markdown image references to
 **select** figures and make a provisional `<paper-folder>/figures.manifest`. If the MinerU task
@@ -182,10 +189,9 @@ Check central conclusions in the other direction: each must trace to cited evide
 conditions, with original results, cited studies, and this reading's inferences distinguished.
 Revise a generic summary that merely restates the source's prose instead of explaining its
 technical distinctions. Use the shared review questions in `references/writing-style.md`.
-In the published prose, state the technical claim first. Keep traceability in a quiet locator at
-the end of the claim; do not narrate the evidence map with sentences such as “原文第 X 章提供…”,
-“图 X 说明…”, or “本次研读发现…”. Preserve explicit attribution only when readers need it to
-distinguish the source authors, a cited study, and this reading's inference.
+Open with the unnumbered `论文基本信息` heading and its two-column table (`references/doc-structure.md`),
+then the summary. Keep source page, section, figure/table and equation numbers in the local
+evidence file only. In the note, give the claim, its conditions and attribution directly.
 
 Use the source reference described in `references/doc-structure.md`: arXiv when available,
 otherwise an available DOI, publisher, or official project link. When no public URL exists,
@@ -195,10 +201,11 @@ Save the exact body draft inside `<paper-folder>` (`<slug>_draft.xml` for Feishu
 for Markdown), then run the prose self-check in `writing-style.md` and scan it:
 
 ```bash
-python3 "<skill-dir>/scripts/check_text_density.py" --threshold 220 "<draft-path>"
+python3 "<skill-dir>/scripts/check_text_density.py" --full-note --threshold 220 "<draft-path>"
 ```
 
-The checker reports both CJK-heavy individual blocks and consecutive-prose rhythm candidates.
+The full-note check rejects a missing or malformed metadata table and flags source locators
+in reader-visible text. Correct those before publishing. It also reports CJK-heavy blocks and consecutive-prose candidates.
 Exit code 1 means the draft still needs review: restructure unrelated or parallel material, or
 retain a coherent reading unit after checking its rendered layout. Record that disposition in
 the working notes or publish state, not in the user-facing completion summary. A clean exit does
@@ -216,7 +223,8 @@ Load only the selected publisher:
 For Feishu, write or overwrite the text body before inserting images because an overwrite
 removes previously inserted raster figures. For Local Markdown, write one complete `.md` file
 with its figures at their anchors. Treat the figure manifest line
-`file | anchor | width | caption` as the durable output contract for both backends. Its file
+`file | anchor | width | caption` as the contract for raster figures only. Keep editable board
+sources separately in the paper folder at their section anchors. Each raster file
 path must resolve to the final high-resolution render or PDF crop inside `<paper-folder>`.
 
 Write Chinese punctuation full-width from the start (see `references/writing-style.md`
@@ -233,13 +241,9 @@ ratios, latex, URLs, and version strings.
 - Use one of the two categories in `references/doc-structure.md` as the organizing path, and
   include every material model, data, evaluation, system, safety, or deployment contribution
   reported in the source, whether primary or secondary.
-- Cite page numbers in evidence notes so any claim can be reopened without rereading the PDF.
-  Carry the page or figure/table locator into the final note for pivotal technical and
-  quantitative claims, but keep the locator subordinate to the technical statement rather than
-  making source navigation the subject of a paragraph.
-- Before publishing, scan the exact body for source-navigation narration such as “原文第 X 章”,
-  “原文图 / 表 X”, and “本次研读”. Rewrite each hit as a direct technical statement unless the
-  source organization itself is analytically relevant.
+- On the complete draft and final readback, verify the metadata table precedes the summary;
+  check the body, tables, captions and board labels for stray source locators. Preserve the
+  paper and official code links, measured values, formulas and model versions.
 - Do not invent dimensions, data ratios, stages, or claims absent from the paper.
 - Preserve every material technical claim, decisive metric, assumption, caveat, failure case,
   and causal link needed to reconstruct the paper's argument. Remove duplication, filler, and

@@ -25,7 +25,7 @@ FEISHU_READY=false
 # Directory contents this installer refreshes. The private dependency venv and
 # user files outside this list are left alone; stale maintainer-only tests are
 # removed explicitly in install_to().
-MANAGED_DIRS="scripts references publishers agents"
+MANAGED_DIRS="scripts references publishers agents assets"
 MANAGED_FILES="SKILL.md LICENSE requirements.txt requirements-dev.txt"
 DEST=""
 AGENT="auto"

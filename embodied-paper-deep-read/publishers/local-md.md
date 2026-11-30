@@ -37,7 +37,8 @@ Write a single `.md` file plus a figures folder inside the paper folder required
   `:---`. If a long-text table is cramped, split it by theme or use explanatory bullets.
 - **Math / tensor dims** → `$…$` inline LaTeX instead of `<latex>`:
   `$\mathbb{R}^{1024 \times H/14 \times W/14}$`.
-- **Mermaid pipeline** → a fenced ` ```mermaid ` block (renders on GitHub/many viewers).
+- **Code-backed architecture diagram** → a fenced Mermaid block or a local SVG placed at
+  its section. Keep its editable source alongside the draft, separate from paper-image crops.
 
 ## Figures
 
@@ -74,14 +75,14 @@ Before reporting the Markdown note complete, scan the exact final `.md` file, in
 edits made while placing figures:
 
 ```bash
-python3 "<skill-dir>/scripts/check_text_density.py" --threshold 220 "<paper-folder>/<slug>.md"
+python3 "<skill-dir>/scripts/check_text_density.py" --full-note --threshold 220 "<paper-folder>/<slug>.md"
 ```
 
 Review every reported long block and consecutive-prose candidate using
 `references/beautify.md`. Restructure parallel material; retain coherent, visually readable
 prose when it carries the argument better, and record that decision in the working notes. Only
-a confirmed text wall that remains unresolved blocks completion. The checker does not edit the
-file.
+a confirmed wall requires restructuring. Missing metadata or stray source locators must also
+be fixed before completion. The checker does not edit the file.
 
 Open at least one faithful rendered preview and inspect every rhythm candidate plus the densest
 H2 in each numbered H1. Only then report **“visual verification passed.”** If no renderer is

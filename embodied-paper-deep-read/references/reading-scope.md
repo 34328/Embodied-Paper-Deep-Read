@@ -99,7 +99,9 @@ survey, capture its classification axes, representative named mechanisms or prot
 evidence, and gaps in comparability; do not imply that cited results are the survey authors'
 experiments. Record only areas the source actually covers and attribute each result to its
 origin; reserve this reading's own deductions for clearly labeled synthesis in the draft.
-Attach page numbers to every numerical or architecture claim; when only MinerU Markdown
+In this local evidence file, attach page numbers to numerical or architecture claims from the
+paper. For details verified from official code, record the revision, config and file/symbol
+instead; do not invent a corresponding paper page. When only MinerU Markdown
 evidence is available, mark it as `md section: ...` and verify before final publishing.
 
 Related work means the methods or families the authors actually discuss in Related Work or
@@ -107,6 +109,6 @@ use as meaningful baselines. Group them by topic; do not enumerate every bibliog
 
 ## Stop condition
 
-Finish the evidence pass when every planned document section has page-cited support and no
-unresolved item affects the interpretation. Reopen targeted Markdown sections or PDF pages
+Finish the evidence pass when each claim has paper or implementation support and material
+unknowns are explicitly bounded. Reopen targeted Markdown sections, source files or PDF pages
 for gaps instead of rereading the paper end to end.

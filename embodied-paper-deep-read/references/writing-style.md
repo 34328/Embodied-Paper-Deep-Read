@@ -11,11 +11,10 @@
   limits that matter to the evidence. Mark a reading-based inference as such rather
   than writing it as an author claim.
 - Don't announce structure ("接下来我们分三点讨论"); let the headings do that.
-- State the technical conclusion, mechanism, or comparison directly. Source traceability belongs
-  in a short locator after the supported claim, not in source-navigation prose such as “原文第 X
-  章提供…”, “图 X 告诉我们…”, “表 X 给出…”, or “本次研读发现…”. Mention a source section,
-  figure, or table in the sentence only when its organization or visual encoding is itself the
-  object being explained. Keep attribution when it distinguishes the authors' claim, a cited
+- Keep references to the note's own numbered figures; check ambiguous references against its captions.
+- State the technical conclusion, mechanism, or comparison directly. Keep source locators in
+  local evidence only. For example, replace “见原文表 3（PDF 第 8 页）” with the comparison,
+  including the baseline and conditions. Keep attribution when it distinguishes the authors' claim, a cited
   study's result, or this reading's inference.
 
 ## Two common layout failures
@@ -42,7 +41,7 @@ synthesis; a process diagram may help when the sequence has branches.
    arguments, use genuine subheadings or ordinary paragraphs without repeated bold leads.
    For parallel items, use:
    `<p>` framing sentence + `<ul><li><b>标签:</b> 完整解释…</li>…</ul>`.
-2. Give each paragraph one coherent argument. A claim, its decisive number, citation,
+2. Give each paragraph one coherent argument. A claim, its decisive number, conditions,
    and directly related caveat may stay together. Split a paragraph that piles setup,
    mechanism, multiple results, failure analysis, and limitations into one block.
 3. **Never nest a second bold lead inside a bold-lead paragraph.** Use a real subheading

@@ -11,7 +11,7 @@ REQUIRED_SKILL_FILES="
   SKILL.md
   scripts/fetch_arxiv.py scripts/index_pdf.py scripts/mineru_parse_pdf.sh
   scripts/pdf_page_count.py scripts/render_figures.py scripts/extract_figures.py
-  scripts/check_text_density.py
+  scripts/check_text_density.py scripts/_token_file.py assets/architecture-example.svg
   scripts/normalize_cjk_punct.py scripts/_pymupdf.py scripts/check_setup.sh
   references/reading-scope.md references/figure-extraction.md references/content-depth.md
   references/writing-style.md references/doc-structure.md references/beautify.md
@@ -76,13 +76,7 @@ sys.exit(0 if ok else 1)
 }
 
 token_file_secure() {
-  [ -f "$TOKEN_FILE" ] && [ ! -L "$TOKEN_FILE" ] || return 1
-  py=$(command -v python3 2>/dev/null) || return 1
-  "$py" - "$TOKEN_FILE" <<'PY' >/dev/null 2>&1
-import os, stat, sys
-info = os.stat(sys.argv[1])
-sys.exit(0 if stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600 else 1)
-PY
+  python3 "$SCRIPT_DIR/_token_file.py" "$TOKEN_FILE" >/dev/null 2>&1
 }
 
 feishu_auth_ready() {

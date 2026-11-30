@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 
 THRESHOLD = 220
@@ -460,7 +461,7 @@ def document_content(value):
     return None
 
 
-def scan_with_layout(text, source, mode):
+def note_content(text, mode):
     if mode == "json":
         content = document_content(json.loads(text))
         if content is None:
@@ -471,6 +472,11 @@ def scan_with_layout(text, source, mode):
             re.I,
         ) else "markdown"
         text = content
+    return text, mode
+
+
+def scan_with_layout(text, source, mode):
+    text, mode = note_content(text, mode)
     if mode == "html":
         return html_blocks(text, source), html_layout_items(text, source)
     return markdown_blocks(text, source), markdown_layout_items(text, source)
@@ -478,6 +484,85 @@ def scan_with_layout(text, source, mode):
 
 def scan(text, source, mode):
     return scan_with_layout(text, source, mode)[0]
+
+
+# Note-local captions (图 1：…) and technical quantities (第 2 层) are legitimate.
+LOCATOR = re.compile(
+    r"(?:第\s*[\d一二三四五六七八九十百]+(?:\s*[-–—至到、,，和与]\s*\d+)*\s*页"
+    r"|(?:原文|论文|附录)\s*(?:的\s*)?(?:第\s*[\d一二三四五六七八九十.]+\s*[章节]|(?:图|表|公式|式)\s*[（(]?\s*[A-Z]?\d+)"
+    r"|(?:原文位置|PDF\s*原文位置)\s*[:：]"
+    r"|(?:PDF\s+(?:pp?\.?|pages?)\s*\d+)|[（(]\s*(?:pp?\.\s*|(?:Fig(?:ure)?\.?|Table|Eq\.)\s*)\d+"
+    r"|(?:详见|参见|见|原文|论文)\s*附录\s*[A-Z\d](?:\.\d+)*(?![A-Za-z0-9]))", re.I)
+META_HEADING = '论文基本信息'
+META_ROWS = {'标题', '作者', '机构', '发布', '研读类别'}
+
+
+def note_issues(text, mode):
+    rows = []
+    if mode == 'html':
+        try:
+            root = ET.fromstring('<note>' + text + '</note>')
+        except ET.ParseError as error:
+            raise ValueError(f'cannot verify full-note XML: {error}') from error
+        def label(node):
+            return ''.join(node.itertext()).strip()
+        blocks = [node for node in root if node.tag != 'title']
+        if len(blocks) >= 2:
+            heading, table = blocks[:2]
+            if (heading.tag == 'h1' and 'seq' not in heading.attrib
+                    and label(heading) == META_HEADING and table.tag == 'table'):
+                rows = [[label(cell) for cell in row if cell.tag in {'td', 'th'}]
+                        for row in table.iter('tr')]
+        # Caption attributes in a Feishu fetch are not paragraph text.
+        for parent in root.iter():
+            for child in list(parent):
+                if child.tag in {'code', 'pre', 'latex', 'math', 'script', 'style'}:
+                    child.text = ' '
+                    del child[:]
+        visible = '\n'.join(label(node) for node in root.iter() if node.tag in {*BLOCK_TAGS, *HEADINGS, 'figcaption'})
+        visible += '\n' + '\n'.join(node.get('caption', '') for node in root.iter())
+    else:
+        text = re.sub(r'<!--.*?-->', '', text, flags=re.S)
+        lines, fence = [], None
+        for raw in text.splitlines():
+            marker = FENCE.match(raw)
+            if marker and not fence:
+                fence = marker[1]
+                lines.append('```')  # A code block cannot stand in for the metadata table.
+            elif fence and raw.strip().startswith(fence) and not raw.strip().strip(fence[0]):
+                fence = None
+            elif not fence:
+                lines.append(raw)
+        if lines and lines[0].strip() == '---' and '---' in lines[1:]:
+            lines = lines[lines.index('---', 1) + 1:]
+        table_lines = markdown_table_line_numbers(lines)
+        preceding = []
+        for n, line in enumerate(lines):
+            if not line.strip():
+                continue
+            if line.strip() != '# ' + META_HEADING:
+                if not preceding and line.startswith('# '):
+                    preceding.append(line)  # An optional document title is allowed.
+                    continue
+                break
+            for number, row in enumerate(lines[n + 1:], n + 2):
+                if not row.strip() and not rows:
+                    continue
+                if number not in table_lines:
+                    break
+                if not is_markdown_table_separator(row):
+                    rows.append([clean(cell) for cell in markdown_table_cells(row)])
+            break
+        visible = clean('\n'.join(lines))
+
+    errors = []
+    if not rows or rows[0] != ['项目', '信息'] or any(len(r) != 2 or not all(r) for r in rows):
+        errors.append('论文基本信息 must be an unnumbered heading followed immediately by a two-column 项目 | 信息 table')
+    elif missing := META_ROWS - {r[0] for r in rows[1:]}:
+        errors.append('missing metadata rows: ' + '、'.join(sorted(missing)))
+    for marker in dict.fromkeys(m.group().lstrip('（(') for m in LOCATOR.finditer(visible)):
+        errors.append('review source locator: ' + marker)
+    return errors
 
 
 def main():
@@ -503,6 +588,7 @@ def main():
         help="minimum CJK characters in at least two paragraphs of a rhythm window (default: 80)",
     )
     parser.add_argument("--format", choices=("auto", "markdown", "html", "json"), default="auto")
+    parser.add_argument('--full-note', action='store_true', help='also check metadata table and source locators in a complete note')
     args = parser.parse_args()
     if args.threshold < 1:
         parser.error("--threshold must be positive")
@@ -511,7 +597,7 @@ def main():
     if args.run_average < 1 or args.run_min_block < 1:
         parser.error("--run-average and --run-min-block must be positive")
 
-    flagged, wall_flagged, checked = [], [], 0
+    flagged, wall_flagged, note_errors, checked = [], [], [], 0
     for name in args.files:
         try:
             text = sys.stdin.read() if name == "-" else Path(name).read_text(encoding="utf-8")
@@ -519,6 +605,9 @@ def main():
             if mode == "auto":
                 suffix = Path(name).suffix.lower()
                 mode = "json" if suffix == ".json" else "html" if suffix in {".xml", ".html", ".htm"} else "markdown"
+            text, mode = note_content(text, mode)
+            if args.full_note:
+                note_errors.extend((name, msg) for msg in note_issues(text, mode))
             blocks, layout = scan_with_layout(text, name, mode)
         except (OSError, json.JSONDecodeError, ValueError) as error:
             print(f"error: cannot scan {name}: {error}", file=sys.stderr)
@@ -532,10 +621,12 @@ def main():
             run_min_block=args.run_min_block,
         ))
 
-    if flagged or wall_flagged:
+    if flagged or wall_flagged or note_errors:
+        for name, message in note_errors:
+            print(f'- NOTE {name}: {message}')
         print(
             f"REVIEW: checked {checked} text blocks; {len(flagged)} long block(s) and "
-            f"{len(wall_flagged)} prose-wall run(s) need review."
+            f"{len(wall_flagged)} prose-wall run(s) need review; {len(note_errors)} note issue(s)."
         )
         for name, line, kind, text in flagged:
             excerpt = " ".join(text.split())[:96]

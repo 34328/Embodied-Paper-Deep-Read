@@ -243,6 +243,7 @@ class MineruCliTests(unittest.TestCase):
             home = Path(tmp) / "home"
             home.mkdir()
             (home / ".mineru_token").write_text("not a valid token!\n", encoding="utf-8")
+            (home / ".mineru_token").chmod(0o600)
             result = subprocess.run(
                 ["bash", str(script), str(pdf), str(Path(tmp) / "mineru")],
                 capture_output=True,
@@ -252,6 +253,23 @@ class MineruCliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("unsupported characters", result.stderr)
             self.assertNotIn("MINERU_TOKEN is not set", result.stderr)
+
+    def test_insecure_token_files_are_rejected_before_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = self.blank_pdf(tmp)
+            token = Path(tmp) / '.mineru_token'
+            token.write_text('dummy invalid!', encoding='utf-8')
+            token.chmod(0o644)
+            for case in ('public file', 'symlink'):
+                if case == 'symlink':
+                    target = token.rename(Path(tmp) / 'private-token')
+                    target.chmod(0o600)
+                    token.symlink_to(target)
+                result = subprocess.run(['bash', str(SCRIPTS / 'mineru_parse_pdf.sh'), str(pdf)],
+                                        env={'PATH': os.defpath, 'HOME': tmp}, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2, case)
+                self.assertIn('mode-600', result.stderr, case)
+                self.assertNotIn('dummy invalid!', result.stderr)
 
     def test_overlong_pdf_is_rejected_before_upload(self):
         script = SCRIPTS / "mineru_parse_pdf.sh"
@@ -504,20 +522,16 @@ class InstallerTests(unittest.TestCase):
                 path.write_text(f"#!/bin/sh\nexit {exit_code}\n", encoding="utf-8")
                 path.chmod(0o755)
 
-        excluded = set()
-        for name in ("lark-cli", "node", "npm", "npx"):
-            found = shutil.which(name)
-            if found:
-                excluded.add(str(Path(found).absolute().parent))
-        remaining = [p for p in os.environ.get("PATH", "").split(os.pathsep)
-                     if p and str(Path(p).absolute()) not in excluded]
+        # Only the commands used by --check: host CLI aliases must not enter this fixture.
+        for name in ('bash', 'dirname'):
+            (fake_bin / name).symlink_to(shutil.which(name))
         env = os.environ.copy()
         env.update({
             "HOME": str(home),
             "MINERU_TOKEN": "test-only-token",
             "TEST_PYTHON": sys.executable,
             "PYTHONPATH": os.pathsep.join(p for p in sys.path if p and Path(p).is_absolute()),
-            "PATH": os.pathsep.join([str(fake_bin), *remaining]),
+            "PATH": str(fake_bin),
             "FAKE_LARK_STATUS": auth_json or "",
         })
         env.pop("CODEX_HOME", None)

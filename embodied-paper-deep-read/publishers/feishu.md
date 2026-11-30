@@ -6,9 +6,9 @@
 ## Publisher contract (applies to any backend)
 
 A publisher consumes the two backend-agnostic artifacts from phases 1–3:
-1. **document body** — the structured deep-read text (chapter skeleton, tables, callouts),
-   including page or figure/table locators for pivotal technical and quantitative claims.
-2. **figure manifest** — the `<!-- FIG file | anchor | w | cap -->` lines.
+1. **document body** — the metadata table, chapters, evidence, and anchored diagram sources.
+   Keep the paper and official code links; keep source locators in local evidence only.
+2. **raster figure manifest** — the `<!-- FIG file | anchor | w | cap -->` lines for paper images.
 
 and produces a rendered document with figures placed at their anchors and your Chinese
 captions attached. To add a new backend (Notion, etc.), write a sibling file that
@@ -95,11 +95,17 @@ agent-driving notes; prefer them over this file when they disagree.
 1. **Create / overwrite the text body first, figures second.**
    - Save the complete XML body as `<paper-folder>/<slug>_draft.xml`. Replace the path
      placeholders with their actual values, then run
-     `python3 "<skill-dir>/scripts/check_text_density.py" --threshold 220 "<paper-folder>/<slug>_draft.xml"`
+     `python3 "<skill-dir>/scripts/check_text_density.py" --full-note --threshold 220 "<paper-folder>/<slug>_draft.xml"`
      and review each reported long block or consecutive-prose candidate with
      `references/writing-style.md` and `references/beautify.md`.
      Restructure unrelated or parallel content before publishing; preserve all technical claims,
-     evidence, citations, and caveats. Publish the exact reviewed XML.
+     evidence, conditions, and caveats. Publish the exact reviewed XML.
+   - At each diagram anchor, insert a native editable whiteboard. Use the installed CLI's
+     supported board format: for example `<whiteboard type="svg" path="@./architecture.svg" align="center" />`
+     for the architecture and its detail plates. Import the composed vector shapes, paths and text
+     in the house style from `references/content-depth.md`; do not wrap a screenshot as a board.
+     Reserve Mermaid for a supplementary sequence or protocol when that order is itself the subject.
+     Keep the editable source with the draft.
    - New doc: `lark-cli docs +create --parent-position my_library --content '<title>…</title>…'`
      (XML with `seq`/`seq-level` auto-numbering per `references/doc-structure.md`).
    - Default landing location is the user's **我的文档库 / My Library**. Do not create a new
@@ -114,11 +120,10 @@ agent-driving notes; prefer them over this file when they disagree.
      arXiv ID, use an available DOI, publisher, or official project link. If no accessible
      public URL exists, identify the source PDF by title or filename without inventing a link
      or exposing the user's local filesystem path in Feishu.
-   - Existing doc, full rewrite: `docs +update --command overwrite`.
-   - ⚠️ **`overwrite` WIPES every already-inserted `<img>`.** (Mermaid whiteboards
-     survive; raster figures do not.) So always (re)insert figures *after* any text
-     overwrite — never assume inserted images are durable. This is exactly why the
-     figure manifest exists.
+   - Prefer targeted edits for an existing document. Before an authorized full rewrite,
+     ensure the draft and local assets cover the existing images and boards; if an asset
+     cannot be restored, edit only the affected blocks. After an overwrite, re-fetch the
+     current blocks, restore missing images/boards at their anchors, and check for duplicates.
 
 2. **Resolve all anchors in one pass.** Fetch the outline once, then fetch only sections whose
    descendants are needed. Build one anchor→block-id map before inserting figures:
@@ -153,18 +158,22 @@ agent-driving notes; prefer them over this file when they disagree.
      otherwise use stable proportional column widths as in `references/beautify.md`.
      Keep tables to concise, comparable fields. When mechanism, risk, or evidence explanations
      make a column read like stacked paragraphs, put that reasoning in nearby prose or bullets
-     and keep the table's short comparison labels. Place page citations beside the claims they
-     support without mechanically repeating one locator in every row.
+     and keep the table's short comparison labels.
      All display formulas must be standalone centered paragraphs.
 
 4. **Verify once after all moves.** Re-fetch the outline and affected sections. Use
    `--detail full` when checking colors, widths, alignment, or other styles: the default
    simple fetch omits these attributes. Confirm that:
+   - the unnumbered `论文基本信息` is followed immediately by a native `项目 | 信息` table;
+     check its rows against `references/doc-structure.md`, including available official links;
+   - every expected diagram is a whiteboard block at the intended section. Export or open
+     each board and verify text and connectors are editable, arrows match the traced path,
+     and at document width labels are legible and do not overlap. Export alone proves only
+     appearance; don't claim editability without checking board objects or the editor;
    - every numbered H1/H2/H3 has `seq` + `seq-level="auto"` in a targeted `--detail full` fetch;
    - heading text has no hand-written numeric prefix (`2 方法`, `2.1 网络架构`, etc.);
-   - the five numbered H1 chapters have exactly four native `<hr/>` separators, only between
-     chapters 1–2, 2–3, 3–4, and 4–5; there are none within a chapter or around front matter
-     and the source section;
+   - one native `<hr/>` separates adjacent numbered chapters; there are none within a chapter
+     or around front matter and the source section;
    - every table spans the full usable width, with readable column widths and alignment
      appropriate to cell content;
    - every image/whiteboard is centered, and every long/loss formula is a standalone
@@ -176,13 +185,14 @@ agent-driving notes; prefer them over this file when they disagree.
      ```bash
      lark-cli docs +fetch --doc "<id>" --doc-format xml --detail full --format json \
          > "<paper-folder>/<slug>_published.json"
-     python3 "<skill-dir>/scripts/check_text_density.py" --threshold 220 \
+     python3 "<skill-dir>/scripts/check_text_density.py" --full-note --threshold 220 \
          "<paper-folder>/<slug>_published.json"
      ```
      Compare every flagged block or prose-wall run with the approved draft. If Feishu merged
      distinct paragraphs, correct the body and verify again. A coherent, visually readable
      section may remain as prose after rendered review; record that decision in the working
-     notes or publish state. Only a confirmed text wall that remains unresolved blocks completion.
+     notes or publish state. Fix missing metadata, reader-visible source locators and confirmed
+     text walls before reporting completion.
    - every figure landed under the right heading with its
      caption. Inserted images render as **`<img … name=… caption=…>`** — grep for `<img`,
      NOT `<image>`, or you'll wrongly conclude zero images.

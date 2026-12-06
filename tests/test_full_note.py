@@ -45,6 +45,47 @@ class FullNote(unittest.TestCase):
         _, items = scan_with_layout(XML + ('<p>' + '字' * 115 + '</p>') * 3, 'draft', 'html')
         self.assertEqual(len(prose_wall_runs(items)), 1)
 
+    def test_feishu_heading_seq_and_hand_numbered_prefixes(self):
+        valid = (
+            XML
+            + '<h1 seq="1" seq-level="auto">核心方法与技术细节</h1>'
+            + '<h2 seq="1" seq-level="auto">强化学习后训练</h2>'
+            + '<h3 seq="1" seq-level="auto">4 步采样调度</h3>'
+            + '<h3 seq="auto" seq-level="auto">3D 空间特征</h3>'
+        )
+        self.assertFalse(note_issues(valid, 'html'))
+        bad_headings = (
+            '<h1 seq="1" seq-level="auto">1 研究背景与动机</h1>',
+            '<h2 seq="1" seq-level="auto">2.1 模型架构</h2>',
+            '<h2>2.4.3 历史记忆优势</h2>',
+            '<h1 seq="1" seq-level="auto">一、研究背景</h1>',
+            '<h2 seq="1">强化学习后训练</h2>',
+        )
+        for bad in bad_headings:
+            with self.subTest(bad=bad):
+                self.assertTrue(note_issues(XML + bad, 'html'))
+
+    def test_formula_wall_in_single_subsection_is_flagged(self):
+        eq_xml = '<p align="center"><latex>a_k = b_k + c_k</latex></p>'
+        self.assertFalse(
+            note_issues(XML + '<h3 seq="1" seq-level="auto">局部优化</h3>' + eq_xml * 3, 'html')
+        )
+        flagged_xml = note_issues(
+            XML + '<h3 seq="1" seq-level="auto">局部优化</h3>' + eq_xml * 4, 'html'
+        )
+        self.assertTrue(any('formula density' in msg for msg in flagged_xml))
+        split_xml = (
+            XML
+            + '<h3 seq="1" seq-level="auto">系数保持采样</h3>' + eq_xml * 2
+            + '<h3 seq="auto" seq-level="auto">历史记忆优势</h3>' + eq_xml * 2
+        )
+        self.assertFalse(note_issues(split_xml, 'html'))
+
+        eq_md = '\n\n$$a_k = b_k + c_k$$\n'
+        self.assertFalse(note_issues(MD + '\n\n### 2.4.2 局部优化' + eq_md * 3, 'markdown'))
+        flagged_md = note_issues(MD + '\n\n### 2.4.2 局部优化' + eq_md * 4, 'markdown')
+        self.assertTrue(any('formula density' in msg for msg in flagged_md))
+
 
 if __name__ == '__main__':
     unittest.main()

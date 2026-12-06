@@ -18,9 +18,16 @@ fulfills this contract; nothing in phases 1–3 should change.
 
 **Environment**
 - Require the official `@larksuite/cli`; do not assume a platform-specific installation path.
-- Publish as the user so the document lands in the user's own Feishu library.
-- `@file` arguments accept **cwd-relative paths only** (absolute → "unsafe file path").
-  `cd` into the figure dir, or pass relative `./fig.png`.
+- Publish as the user (`--as user`) so the document lands in the user's own Feishu space.
+- **Multi-profile / tenant safety (`--profile <name>`)**: Users often configure both a default
+  work/enterprise profile and a personal profile (for example, `--profile personal`) in
+  `lark-cli`. Before any Feishu write, check configured profiles (`~/.lark-cli/config.json` or
+  `lark-cli auth status --json --verify`). When multiple profiles exist or the user names a
+  personal knowledge base / account, verify which profile owns the target space and pass
+  `--profile <name> --as user` on **every** `lark-cli` command so personal study notes never
+  land in a company tenant by mistake.
+- `@file` and `-o` output arguments accept **cwd-relative paths only** (absolute paths fail with
+  `"unsafe file path"`). `cd` into the target directory first, or pass relative `./fig.png`.
 
 ## Setup and readiness
 
@@ -100,17 +107,24 @@ agent-driving notes; prefer them over this file when they disagree.
      `references/writing-style.md` and `references/beautify.md`.
      Restructure unrelated or parallel content before publishing; preserve all technical claims,
      evidence, conditions, and caveats. Publish the exact reviewed XML.
-   - At each diagram anchor, insert a native editable whiteboard. Use the installed CLI's
-     supported board format: for example `<whiteboard type="svg" path="@./architecture.svg" align="center" />`
-     for the architecture and its detail plates. Import the composed vector shapes, paths and text
-     in the house style from `references/content-depth.md`; do not wrap a screenshot as a board.
-     Reserve Mermaid for a supplementary sequence or protocol when that order is itself the subject.
-     Keep the editable source with the draft.
-   - New doc: `lark-cli docs +create --parent-position my_library --content '<title>…</title>…'`
+   - At each diagram anchor, insert a native editable whiteboard in the `960px` open-canvas
+     house style from `references/content-depth.md` (for example
+     `<whiteboard type="svg" path="@./architecture.svg" align="center" />`). Pre-check every SVG
+     before upload:
+     ```bash
+     npx -y @larksuite/whiteboard-cli -f svg -i board.svg -o board.json --check
+     ```
+     Require `errors: 0` (`textOverflow: 0`, `textOcclusion: 0`); `node-overlap` (`warn`) on
+     intentional 3-sheet offset stacks in `assets/architecture-example.svg` is expected. Do not
+     wrap a screenshot as a board. Reserve Mermaid for a supplementary sequence/protocol when
+     that order is itself the subject. Keep the `.svg` source with the draft.
+   - New doc: `lark-cli [--profile <name>] docs +create --as user --parent-position my_library --content '<title>…</title>…'`
      (XML with `seq`/`seq-level` auto-numbering per `references/doc-structure.md`).
    - Default landing location is the user's **我的文档库 / My Library**. Do not create a new
      Feishu document without `--parent-position my_library` unless the user explicitly provides
-     another folder/wiki parent.
+     another folder or Wiki node parent. When the user supplies a Feishu Wiki URL/node, resolve
+     its underlying `docx` `obj_token` (or create under the specified Wiki space/parent node)
+     under the matching `--profile` and `--as user` identity.
    - If authentication or required scopes are missing, follow "Setup and readiness" above: run
      the official setup steps and start the browser authorization for the user. Continue after
      authorization succeeds. If setup cannot be completed, state the exact failed step. When
@@ -120,10 +134,19 @@ agent-driving notes; prefer them over this file when they disagree.
      arXiv ID, use an available DOI, publisher, or official project link. If no accessible
      public URL exists, identify the source PDF by title or filename without inventing a link
      or exposing the user's local filesystem path in Feishu.
-   - Prefer targeted edits for an existing document. Before an authorized full rewrite,
-     ensure the draft and local assets cover the existing images and boards; if an asset
-     cannot be restored, edit only the affected blocks. After an overwrite, re-fetch the
-     current blocks, restore missing images/boards at their anchors, and check for duplicates.
+   - **Prefer targeted block & whiteboard updates on existing documents**: Full-document
+     `overwrite` wipes all previously uploaded raster images and whiteboards. Once images and
+     boards are placed, revise prose/formulas/tables by inserting updated blocks and deleting
+     replaced blocks (`lark-cli docs +update --command block_insert_after` / `block_delete`),
+     and update individual whiteboards in place via `+whiteboard-update`:
+     ```bash
+     lark-cli [--profile <name>] docs +whiteboard-update --as user \
+       --whiteboard-token <whiteboard_token> \
+       --input_format svg --source @./figs_hires/board.svg --overwrite
+     ```
+     (Note: `--source @...` must be cwd-relative, and `+whiteboard-update` does not accept
+     `--yes`.) After targeted edits, sync `<paper-folder>/<slug>_draft.xml` and re-export
+     `<slug>_published.json` so local source files never drift behind the live Feishu doc.
 
 2. **Resolve all anchors in one pass.** Fetch the outline once, then fetch only sections whose
    descendants are needed. Build one anchor→block-id map before inserting figures:
@@ -166,10 +189,17 @@ agent-driving notes; prefer them over this file when they disagree.
    simple fetch omits these attributes. Confirm that:
    - the unnumbered `论文基本信息` is followed immediately by a native `项目 | 信息` table;
      check its rows against `references/doc-structure.md`, including available official links;
-   - every expected diagram is a whiteboard block at the intended section. Export or open
-     each board and verify text and connectors are editable, arrows match the traced path,
-     and at document width labels are legible and do not overlap. Export alone proves only
-     appearance; don't claim editability without checking board objects or the editor;
+   - every expected diagram is a whiteboard block at the intended section. Download each live
+     server-rendered preview via:
+     ```bash
+     lark-cli [--profile <name>] api GET \
+       "/open-apis/board/v1/whiteboards/<whiteboard_token>/download_as_image" \
+       --as user -o board_live.png
+     ```
+     (`-o` must be a cwd-relative filename) and visually inspect text sizing, whitespace,
+     connectors, and zero text-wall crowding at document width. Export alone proves appearance;
+     confirm editability from the SVG/whiteboard node import (`whiteboard-cli --check`) or the
+     board object count rather than claiming editability blindly;
    - every numbered H1/H2/H3 has `seq` + `seq-level="auto"` in a targeted `--detail full` fetch;
    - heading text has no hand-written numeric prefix (`2 方法`, `2.1 网络架构`, etc.);
    - one native `<hr/>` separates adjacent numbered chapters; there are none within a chapter

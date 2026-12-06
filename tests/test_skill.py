@@ -489,7 +489,7 @@ class InstallerTests(unittest.TestCase):
 
     def _run_status(self, tmp, *, auth_json=None, with_node_tools=False,
                     broken_node=False, broken_cli=False, missing_guidance=False,
-                    missing_skill_file=None, invocation="installer", skip_feishu=False):
+                    missing_skill_file=None, lark_profiles=None, invocation="installer", skip_feishu=False):
         home = Path(tmp) / "home"
         skills = home / ".agents/skills"
         target = skills / "embodied-paper-deep-read"
@@ -497,6 +497,13 @@ class InstallerTests(unittest.TestCase):
                         ignore=shutil.ignore_patterns(".venv", "__pycache__", "*.pyc"))
         if missing_skill_file:
             (target / missing_skill_file).unlink()
+        if lark_profiles:
+            lark_cfg = home / ".lark-cli"
+            lark_cfg.mkdir(parents=True)
+            apps = [{"appId": "cli_default", "appSecret": "secret_work"}] + [
+                {"appId": f"cli_{p}", "appSecret": f"secret_{p}", "name": p} for p in lark_profiles
+            ]
+            (lark_cfg / "config.json").write_text(json.dumps({"apps": apps}), encoding="utf-8")
 
         fake_bin = Path(tmp) / "bin"
         fake_bin.mkdir(exist_ok=True)
@@ -712,6 +719,14 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn("skill file missing:", result.stdout)
             self.assertIn("Paper-reading setup is incomplete", result.stdout)
+
+    def test_feishu_named_profiles_are_reported_without_leaking_secrets(self):
+        ready = '{"identities":{"user":{"available":true,"status":"ready","tokenStatus":"valid"}}}'
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self._run_status(tmp, auth_json=ready, lark_profiles=["personal"], invocation="helper")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Multiple lark-cli profiles detected (default, personal)", result.stdout)
+            self.assertNotIn("secret_", result.stdout)
 
 
 if __name__ == "__main__":

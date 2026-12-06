@@ -79,6 +79,20 @@ token_file_secure() {
   python3 "$SCRIPT_DIR/_token_file.py" "$TOKEN_FILE" >/dev/null 2>&1
 }
 
+feishu_named_profiles() {
+  local cfg="${HOME:-}/.lark-cli/config.json" py
+  [ -f "$cfg" ] && py=$(command -v python3 2>/dev/null) || return 0
+  "$py" -c '
+import json, pathlib, sys
+try: data = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+except Exception: sys.exit(0)
+raw = [(a.get("profile") or a.get("name")) for a in (data.get("apps") or []) if isinstance(a, dict)]
+raw += list(data.get("profiles") or {}) if isinstance(data.get("profiles"), dict) else []
+names = list(dict.fromkeys(p.strip() for p in raw if isinstance(p, str) and p.strip() and p.strip() != "default"))
+if names: print(", ".join(names))
+' "$cfg" 2>/dev/null || true
+}
+
 feishu_auth_ready() {
   local auth_json py
   py=$(command -v python3 2>/dev/null) || return 1
@@ -118,6 +132,10 @@ feishu_status() {
       return 0
     fi
     ok "lark-cli installed: $lark_version ($lark_bin)"
+    named_profiles=$(feishu_named_profiles)
+    if [ -n "$named_profiles" ]; then
+      say "Multiple lark-cli profiles detected (default, $named_profiles) — pass --profile <name> --as user when targeting a non-default tenant"
+    fi
     guidance_ready=true
     if ! lark-cli skills read lark-doc >/dev/null 2>&1 || \
        ! lark-cli skills read lark-shared >/dev/null 2>&1; then

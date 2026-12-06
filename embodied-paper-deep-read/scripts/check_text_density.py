@@ -495,10 +495,36 @@ LOCATOR = re.compile(
     r"|(?:详见|参见|见|原文|论文)\s*附录\s*[A-Z\d](?:\.\d+)*(?![A-Za-z0-9]))", re.I)
 META_HEADING = '论文基本信息'
 META_ROWS = {'标题', '作者', '机构', '发布', '研读类别'}
+MAX_SECTION_FORMULAS = 4
+HAND_NUMBERED_HEADING = re.compile(
+    r"^(?:[1-9]\d*(?:\.[1-9]\d*)+(?:\s|[、.．:：]|(?=[\u4e00-\u9fff]))"
+    r"|[1-9]\d*\s*[、.．]\s*\S"
+    r"|[一二三四五六七八九十]+\s*[、.．]\s*\S"
+    r"|[（(]\s*(?:[一二三四五六七八九十]+|[1-9]\d*)\s*[)）]"
+    r"|第\s*[一二三四五六七八九十\d]+\s*[章节部分]\b)"
+)
+SEQ_BARE_NUMBER_HEADING = re.compile(
+    r"^[1-9]\d*\s+(?!(?:步|帧|层|维|视角|阶段|路|项|类|种|个|次|张|组|轮))\S"
+)
+MD_DISPLAY_FORMULA = re.compile(
+    r"(?ms)^\s*(?:\$\$.*?\$\$|\\\[.*?\\\]|<p\b[^>]*align=[\"']?center[\"']?[^>]*>\s*<(?:latex|math)\b)"
+)
+
+
+def _is_html_display_formula(node):
+    if node.tag in MATH_TAGS:
+        return True
+    if node.tag != 'p':
+        return False
+    children = [child for child in node if child.tag not in {'br'}]
+    if len(children) != 1 or children[0].tag not in MATH_TAGS:
+        return False
+    outside = (node.text or '').strip() + ''.join((child.tail or '').strip() for child in children)
+    return not outside or node.get('align', '').lower() == 'center'
 
 
 def note_issues(text, mode):
-    rows = []
+    rows, heading_errors, formula_counts = [], [], []
     if mode == 'html':
         try:
             root = ET.fromstring('<note>' + text + '</note>')
@@ -513,6 +539,26 @@ def note_issues(text, mode):
                     and label(heading) == META_HEADING and table.tag == 'table'):
                 rows = [[label(cell) for cell in row if cell.tag in {'td', 'th'}]
                         for row in table.iter('tr')]
+        current_section, section_formulas = 'front matter', 0
+        for node in blocks:
+            if node.tag in HEADINGS:
+                if section_formulas >= MAX_SECTION_FORMULAS:
+                    formula_counts.append((current_section, section_formulas))
+                section_formulas = 0
+                title_text = label(node)
+                current_section = title_text or current_section
+                has_seq = 'seq' in node.attrib
+                if has_seq and node.get('seq-level') != 'auto':
+                    heading_errors.append(f'numbered heading missing seq-level="auto": {title_text}')
+                if title_text and (
+                    HAND_NUMBERED_HEADING.match(title_text)
+                    or (has_seq and SEQ_BARE_NUMBER_HEADING.match(title_text))
+                ):
+                    heading_errors.append(f'numbered Feishu heading must not contain hand-typed prefix: {title_text}')
+            elif _is_html_display_formula(node):
+                section_formulas += 1
+        if section_formulas >= MAX_SECTION_FORMULAS:
+            formula_counts.append((current_section, section_formulas))
         # Caption attributes in a Feishu fetch are not paragraph text.
         for parent in root.iter():
             for child in list(parent):
@@ -553,6 +599,15 @@ def note_issues(text, mode):
                 if not is_markdown_table_separator(row):
                     rows.append([clean(cell) for cell in markdown_table_cells(row)])
             break
+        parts = re.split(r'(?m)^(#{1,6}\s+.*)$', '\n'.join(lines))
+        sections = [('front matter', parts[0])] + [
+            (clean(MARKDOWN_HEADING.match(h.strip()).group(1)) or 'front matter', body)
+            for h, body in zip(parts[1::2], parts[2::2])
+        ]
+        formula_counts = [
+            (sec, count) for sec, body in sections
+            if (count := len(MD_DISPLAY_FORMULA.findall(body))) >= MAX_SECTION_FORMULAS
+        ]
         visible = clean('\n'.join(lines))
 
     errors = []
@@ -560,6 +615,12 @@ def note_issues(text, mode):
         errors.append('论文基本信息 must be an unnumbered heading followed immediately by a two-column 项目 | 信息 table')
     elif missing := META_ROWS - {r[0] for r in rows[1:]}:
         errors.append('missing metadata rows: ' + '、'.join(sorted(missing)))
+    errors.extend(dict.fromkeys(heading_errors))
+    for section_name, count in formula_counts:
+        errors.append(
+            f'formula density under {section_name!r}: {count} standalone display equations '
+            f'(simplify multi-subscript auxiliary formulas inline or split subsection)'
+        )
     for marker in dict.fromkeys(m.group().lstrip('（(') for m in LOCATOR.finditer(visible)):
         errors.append('review source locator: ' + marker)
     return errors
@@ -588,7 +649,7 @@ def main():
         help="minimum CJK characters in at least two paragraphs of a rhythm window (default: 80)",
     )
     parser.add_argument("--format", choices=("auto", "markdown", "html", "json"), default="auto")
-    parser.add_argument('--full-note', action='store_true', help='also check metadata table and source locators in a complete note')
+    parser.add_argument('--full-note', action='store_true', help='also check metadata table, heading numbering, formula walls, and source locators in a complete note')
     args = parser.parse_args()
     if args.threshold < 1:
         parser.error("--threshold must be positive")

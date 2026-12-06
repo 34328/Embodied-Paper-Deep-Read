@@ -122,29 +122,36 @@ For mixed Chinese-English technical prose, keep technical terms as-is but punctu
 
 Do not add decorative spaces around every English term. Add spaces only where readability or the original technical name requires it.
 
-## Structure for comprehension, not shortening
+## Structure for comprehension, not verbose padding
 
-"Concise" means **remove repetition and expose structure**, not delete learning content. Before
-restructuring a dense section, inventory its technical claims, formulas, dimensions, metrics,
-baselines, assumptions, caveats, causal explanations, and concrete examples. Preserve them in
-the rewritten section unless they are genuinely duplicated or incorrect.
+"Concise with zero information loss (`言简意赅、零信息损失`)" means **cut verbal fat and expose
+structure while keeping every technical fact**. Before drafting or tightening a dense section,
+inventory its technical claims, formulas, dimensions, metrics, baselines, assumptions, caveats,
+causal explanations, and concrete examples. Preserve all of them unless genuinely duplicated, but
+express each point cleanly without clause-stacking filler (`围绕……展开`、`旨在通过……从而实现……`)
+or hovering near `200–215` CJK characters per paragraph just because the gate is `220`.
 
+- **Let text and visuals divide the work (`图文结合`)**: Do not re-narrate row-by-row or
+  box-by-box what an adjacent table or whiteboard already shows; use prose to explain *why* the
+  design choice works, its boundary conditions, and its empirical effect.
 - Convert parallel facts into complete explanatory bullets: each bullet should state what the
   item is, how it works or differs, and why it matters. Do not leave keyword fragments.
 - Use a comparison table only when several methods/options share concise dimensions and the
   layout is easier to scan than prose or bullets. Add interpretation without repeating its rows.
 - Use H2/H3 for genuine conceptual layers. Arrange paragraphs, figures, lists, and tables so
   each claim has the setup and evidence needed to understand it; avoid a fixed block order.
-- Do not shorten a section merely because it looks long. Split and reorganize it when the
-  information is valuable; delete only repetition, filler, or unsupported claims.
+- Do not delete substantive technical details merely to look short; split and tighten verbose
+  sentences instead, deleting only repetition, throat-clearing transitions, or unsupported claims.
 - After rewriting, cross-check against the evidence note/source section and confirm that every
   material number, condition, failure case, and conclusion still appears.
 
-## Anchors / sub-titles: short and sharp
+## Anchors / sub-titles: generic and sharp
 
-- Section anchors should be crisp nouns: "问题定义"、"相关工作"、"因子化表示" —
-  **not** conversational questions like "论文在做什么、为何这样做".
-- Prefer the terminology the field actually uses.
+- Section anchors must be crisp, general academic category or module nouns (`4–10` CJK
+  characters): `"问题定义"`、`"模型架构"`、`"强化学习后训练"`、`"系数保持采样（CPS）"` —
+  **never** conversational questions (`"论文在做什么、为何这样做"`) and **never** summary
+  sentences or conclusion-stuffed clauses (`"用历史伪样本破除全零死锁的双步局部裁剪更新"`).
+- Prefer the standard terminology the field uses so section outlines read cleanly across papers.
 - Use a real H3 when a subtopic needs sustained treatment and helps navigation. Do not turn
   every bold lead into a heading or simulate a series of subsections with repeated bold leads.
 - Do not promote a one-sentence label into H3. In that case, keep it inside the paragraph or

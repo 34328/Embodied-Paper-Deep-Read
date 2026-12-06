@@ -57,19 +57,31 @@ method or experiment where there is none.
 
 ### 模型类路径
 
-In chapter 2, adapt these subsections to the source:
+In chapter 2, adapt these generic stage/module subsections to what the source reports (using
+concise categorical headings rather than summary sentences; see `writing-style.md`):
 
-- **训练数据与数据流程** — describe reported sources, composition, selection, annotation,
-  filtering, mixture, and training stage when material. A substantial pipeline gets its own
-  subsection even when the primary category is 模型类.
-- **模型与系统架构** — explain each material module, its role, and reported inputs, outputs,
-  dimensions, and interfaces. Include robot, runtime, or system integration when it is part of
-  the contribution.
-- **训练与推理** — cover reported objectives, losses, schedules, initialization, inference
-  procedure, and deployment settings. Do not invent a stage the source does not describe.
+- **问题形式化与系统总览** — state the control/modeling formulation, observation-action spaces,
+  and overall system boundary when needed to orient a multi-module architecture.
+- **模型架构** — explain each material module, its role, and reported inputs, outputs,
+  dimensions, conditioning paths, and interfaces.
+- **数据构成与预训练** — describe reported sources, human/robot or synthetic mixtures, curation,
+  annotation, filtering, and pre-training / supervised fine-tuning objectives and schedules. A
+  substantial data pipeline gets dedicated H2/H3 coverage even when the primary category is 模型类.
+- **强化学习后训练 / 后训练对齐** — **give post-training or reinforcement learning its own
+  standalone H2 subsection whenever it is a substantive contribution** (for example, online or
+  offline RL, advantage estimation, policy-gradient / diffusion-step updates, self-imitation,
+  residual RL, world-model rollouts, or auto-curriculum). Do not bury a substantive RL or
+  post-training stage inside a catchall `训练与推理` section. Fold training and inference together
+  only when the paper uses a compact single-stage supervised recipe without separate post-training.
+- **部署推理与系统控制** — cover inference schedules, KV/feature caching, control frequency,
+  cross-embodiment or compliance interfaces, runtime safety, and hardware integration when
+  reported. Do not invent a stage the source does not describe.
+- **评测基准与协议** — include a dedicated subsection when the source introduces its own
+  benchmark, arena, or evaluation harness alongside the model.
 
 For results, include the decisive model comparisons and ablations, plus material data-quality,
-robustness, real-robot/system, latency, safety, or deployment evidence present in the source.
+post-training/RL gains, robustness, real-robot/system, latency, safety, or deployment evidence
+present in the source.
 
 ### 数据类路径
 

@@ -127,14 +127,17 @@ and relevant appendix evidence. Map each to a final document chapter; use
 to inventory, classify, and assess the source without dropping secondary technical content.
 Record which contributions are original work and which synthesize cited work. Let the actual
 contributions and evidence shape chapters 2–3; document format does not create a third focus
-category or excuse leaving out a material contribution.
+category or excuse leaving out a material contribution. For long reports, once the section map
+is fixed, independent evidence slices, figure crops, and SVG boards may run in parallel
+subagents while one writer integrates the final draft.
 
 ### 2. Choose architecture diagrams and paper figures
 
 Read the paper first. For a model or data pipeline, check the authors' project/repository for
 the implementation of each path you want to illustrate. Keep the authors' overview when it
 explains the path. Follow `references/content-depth.md` to trace available code and draw an editable
-overview or detail board only where the figure leaves a material question open. Use the style of
+overview or detail board only where the figure leaves a material question open or where a
+compact schematic clarifies a formula-heavy mechanism. Use the style of
 `assets/architecture-example.svg`. For an unreleased path,
 use the paper's own figure; if neither source shows the wiring, explain only what is known.
 
@@ -221,7 +224,9 @@ Load only the selected publisher:
 - Local Markdown: `publishers/local-md.md`
 
 For Feishu, write or overwrite the text body before inserting images because an overwrite
-removes previously inserted raster figures. For Local Markdown, write one complete `.md` file
+removes previously inserted raster figures; when revising an existing figure-rich document,
+use targeted updates as described in `publishers/feishu.md` and keep local draft/export files
+synced. For Local Markdown, write one complete `.md` file
 with its figures at their anchors. Treat the figure manifest line
 `file | anchor | width | caption` as the contract for raster figures only. Keep editable board
 sources separately in the paper folder at their section anchors. Each raster file
@@ -254,10 +259,13 @@ ratios, latex, URLs, and version strings.
   final published artifact. Follow `references/beautify.md`: review every reported candidate,
   restructure confirmed walls, and retain coherent, visually readable prose when that form
   carries the argument better. A confirmed text wall that remains unresolved blocks completion.
-- On Feishu, use native heading sequences; never embed chapter numbers in H1/H2/H3 text.
-- Center all figures/whiteboards. On Feishu, make tables span the usable width; in both
-  backends, center compact cell values and left-align explanatory text. Render loss functions
-  and long equations as standalone centered display blocks.
+- On Feishu, use native heading sequences; never embed chapter numbers in H1/H2/H3 text. Use
+  generic category/module headings (`writing-style.md`) and give substantive post-training /
+  reinforcement learning its own H2 section (`doc-structure.md`).
+- Center all figures/whiteboards and keep boards free of prose walls (`content-depth.md`). On
+  Feishu, make tables span the usable width; in both backends, center compact cell values and
+  left-align explanatory text. Simplify multi-subscript auxiliary math inline and render core
+  objectives/updates as standalone centered display blocks.
 - **Publish figures at ~2× their display width, never above their pixel width.** Use
   `render_figures.py` when MinerU supplies a usable `layout.json` box; otherwise use a
   high-resolution PDF crop from `extract_figures.py`. Inspect the figure against the source PDF,

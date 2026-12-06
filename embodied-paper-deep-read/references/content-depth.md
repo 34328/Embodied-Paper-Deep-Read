@@ -103,15 +103,28 @@ path, mark creation/reuse or gradient stops when they affect the result. For a c
 pipeline, follow one sample through the transforms into the model. Don't put paragraphs inside
 boxes. Check each arrow against the selected implementation and preview at document width.
 
-Use `../assets/architecture-example.svg` as the house style for original method diagrams.
-Keep the white canvas, short title and caption, and consistent color roles: teal for observations
-or features, ochre for actions or execution, purple for conditions or shared memory. Label paths
-in words as well as color. Draw the thing that changes: frames as frames, tokens as strips,
-waypoints as a path, repeated layers as a stack. Put a supported shape, layer count or update
-count beside the object it describes. Route feedback to the module that actually consumes it.
-Follow one sample through the overview; split a crowded mechanism into a detail plate with the
-same symbols. Keep the paper's topology: a controller or data pipeline need not look like a
-two-tower network. API lifelines and rows of prose boxes cannot substitute for this view.
+Use `../assets/architecture-example.svg` as the house style for original method and mechanism
+diagrams, enforcing these visual invariants:
+
+- **Fixed column-matched canvas & open whitespace**: Use `width="960"` (height `340–580` fitted
+  to content) so the board matches normal reading column width without shrinking fonts; avoid
+  `1300px+` canvases. Keep an open `#FFFFFF` canvas (`60%+` whitespace) with **no outer frame
+  rectangle and no nested grey multi-panel dashboard boxes**.
+- **Strict visual-prose separation (`图文结合`, zero prose inside boxes)**: Inside the diagram,
+  place only **2–7 word module names, tensor shapes, short state tags, or a micro numerical
+  example** (aim for `<= 75` CJK characters across the board body, excluding the top title and
+  legend). **Never put full explanatory sentences, bullet lists, or bottom summary banners inside
+  the SVG** — put all causal and mathematical explanations in the surrounding prose.
+- **Consistent palette & domain motifs**: Top-left `28px` bold `#193346` title + `18px`
+  `#516673` color legend; teal (`#13746C` / `#D5EFE8` / `#92CDBF`) for visual observations or
+  latent video frames, ochre (`#925426` / `#F8E3C7`) for actions or control, purple (`#68518B` /
+  `#EDE7F6`) for conditions, memory, or advantage signals, and neutral slate (`#516673`) for
+  secondary tags. Draw the object that changes: 3-sheet offset stacks (`(-6, +6)` `<rect>`) for
+  multi-layer Transformers/generators, stacked frame icons for camera inputs, `5×28` vertical
+  strips for action-token chunks, latent frame slabs, 2D piecewise curves, or trajectory
+  corridors. Orthogonal `stroke-width="2.4"` arrows connect actual consumers; rows of prose
+  boxes or API lifelines cannot substitute for this view.
+
 Keep author figures, ablations and benchmark plots in their original visual form.
 
 ## Math / tensor dims: inline only when short
@@ -125,18 +138,30 @@ This applies to dimensions, formulas, factorization equations (`G = s · T · R 
 loss terms, everything mathematical. On a Markdown backend, use `$…$` instead.
 
 Use inline `<latex>` only for short symbols and shapes that belong grammatically inside a
-sentence. Put every loss definition, multi-term equation, update rule, or visually long formula
-on its own centered line:
+sentence. Put core loss definitions, multi-term objectives, or primary update rules on their own
+centered line:
 
 ```xml
 <p align="center"><latex>\mathcal{L}=\lambda_1\mathcal{L}_1+\lambda_2\mathcal{L}_2</latex></p>
 ```
 
+- **Simplify notation without losing mathematical meaning**: Strip redundant outer indices (for
+  example, quadruple subscripts `g, i, t, k` when group or horizon scope can be stated once in
+  prose), outer expectation wrappers when every term shares the same batch distribution, and
+  verbose set-builder definitions for simple counts.
+- **Avoid display-equation walls**: Keep **1–2 core single-concept display equations per
+  subsection** (avoid stacking 4+ standalone display equations in a single H3). Fold trivial
+  auxiliary expressions — such as a standard EMA update `m \leftarrow \alpha\mu + (1-\alpha)m`,
+  reciprocal match weight `w = 1/K`, or simple scalar clipping bounds — into inline `<latex>` or
+  concise explanatory bullets.
+- **Pair intricate math with a compact schematic**: When a subsection hinges on multi-step
+  denoising transitions, cross-step gradient detachment, leave-one-out memory baselines,
+  piecewise compliance curves, or corridor clipping, pair the simplified core equation with a
+  minimalist `960px` whiteboard illustrating the geometry or a concrete 1-line numerical case.
 - Do not append prose, punctuation-heavy explanations, or coefficient values after a display
-  equation on the same line.
-- Put a second long coefficient/update expression in its own centered formula block; otherwise
-  move coefficients into a centered table.
-- On Markdown use `$$…$$` display math for these formulas, not inline `$…$`.
+  equation on the same line. Move multi-parameter hyperparameter lists into concise bullets or a
+  centered table.
+- On Markdown use `$$…$$` display math for standalone formulas, not inline `$…$`.
 
 ## Training data and data-resource tables
 

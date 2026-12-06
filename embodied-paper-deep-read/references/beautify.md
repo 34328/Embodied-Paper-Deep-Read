@@ -98,9 +98,12 @@ parameters, conditions, and caveats survive any restructuring.
 ## Figures and diagrams
 
 - Center every raster figure, attachment preview, and diagram/whiteboard. On Feishu, insert
-  images with `--align center`; treat whiteboards as centered block components and preview them
-  once after insertion.
+  images with `--align center`; treat whiteboards as centered block components and preview their
+  rendered output after insertion or update.
 - This is a document-wide invariant, not an optional styling preference.
+- Keep prose explanations outside diagrams and consolidate auxiliary multi-subscript math per
+  `content-depth.md` — never disguise a text wall as a crowded SVG dashboard or a 4+ display
+  equation stack.
 - In qualitative comparisons, interleave image and analysis; never place multiple images in a
   row followed by one undifferentiated explanation block.
 
